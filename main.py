@@ -1,22 +1,31 @@
-from app.database.product_operations import *
+from decimal import Decimal
+from app.services.product_service import ProductService
+from app.repositories.product_repository import ProductRepository
+from app.models.product import Product
 
-products = get_all_products()
 
-print("Products:", products)
+service = ProductService()
+repository = ProductRepository()
 
-if products:
 
-    product_id = products[-1]["id"]
+test_product = Product(
+    None,
+    None,
+    "Temporary Delete Test",
+    "Product for testing delete operation",
+    Decimal("25.00"),
+    5
+)
 
-    result = update_product(product_id, 1800, 15)
-    print("Update:", result)
+service.create_product(test_product)
 
-    print("After Update:", get_all_products())
+products = repository.get_all()
 
-    result = delete_product(product_id)
-    print("Delete:", result)
+for product in products:
+    if product["name"] == "Temporary Delete Test":
+        test_id = product["id"]
+        break
 
-    print("Final Products:", get_all_products())
-
-else:
-    print("No products found!")
+print("Test Product ID:", test_id)
+print("Delete Result:", service.delete_product(test_id))
+print("Product After Delete:", repository.get_by_id(test_id))
